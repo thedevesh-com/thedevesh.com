@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Devesh — Payments Architecture</title>
-<meta name="description" content="20 years building payment systems that don't fail quietly. Director of Cloud Engineering at Verifone.">
+<meta name="description" content="19 years building payment systems that don't fail quietly. Director of Cloud Engineering at Verifone.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
@@ -90,7 +90,7 @@ footer h2{font-style:italic;margin-bottom:16px}
   <span class="dot"></span>
   <span>Node: Devesh</span>
   <span>Role: Director, Cloud Eng · Verifone</span>
-  <span class="sp">Uptime: 20 yrs</span>
+  <span class="sp">Uptime: 19 yrs</span>
 </div>
 
 <div class="hero">
@@ -227,9 +227,15 @@ lcStages.forEach(s=>{
   const act=()=>{
     document.querySelectorAll('#failure .fx').forEach(n=>n.remove());
     const fx=mk('g',{class:'fx'});
-    fx.appendChild(mk('line',{x1:s.x,y1:150,x2:s.x,y2:92,class:'stroke-accent','stroke-width':1.5,'stroke-dasharray':'3 3'}));
-    fx.appendChild(mk('rect',{x:s.x-70,y:56,width:140,height:30,fill:'var(--ink)',stroke:'var(--accent)','stroke-width':1}));
-    const ft=mk('text',{x:s.x,y:75,'text-anchor':'middle',class:'node-label accent'});ft.textContent='\u26A0 '+s.fail;ft.style.fontSize='10px';fx.appendChild(ft);
+    const msg='\u26A0 '+s.fail;
+    const bw=Math.max(140, msg.length*6.6+24);   // approx text width at 10px mono
+    // clamp box within the 0..1080 viewBox so edge nodes don't overflow
+    let bx=s.x-bw/2; bx=Math.max(6,Math.min(bx,1074-bw));
+    const cxText=bx+bw/2;
+    // connector: node up, then across to box center if clamped
+    fx.appendChild(mk('path',{d:`M${s.x} 150 L ${s.x} 100 L ${cxText} 100 L ${cxText} 86`,class:'stroke-accent','stroke-width':1.5,'stroke-dasharray':'3 3',fill:'none'}));
+    fx.appendChild(mk('rect',{x:bx,y:54,width:bw,height:32,rx:3,fill:'var(--ink)',stroke:'var(--accent)','stroke-width':1}));
+    const ft=mk('text',{x:cxText,y:74,'text-anchor':'middle',class:'node-label accent'});ft.textContent=msg;ft.style.fontSize='10px';fx.appendChild(ft);
     failG.appendChild(fx);
     lcCap.innerHTML='<b style="color:var(--accent)">'+s.label+'</b> — failure: '+s.fail+'. &nbsp;Fix: '+s.fix;
   };
