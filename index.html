@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Devesh Gote — Payments Architecture</title>
+<title>Devesh — Payments Architecture</title>
 <meta name="description" content="19 years building payment systems that don't fail quietly. Director of Cloud Engineering at Verifone.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -78,7 +78,7 @@ footer h2{font-style:italic;margin-bottom:16px}
 
 <div class="statusbar">
   <span class="dot"></span>
-  <span>Node: Devesh Gote</span>
+  <span>Node: Devesh</span>
   <span>Role: Director, Cloud Eng · Verifone</span>
   <span class="sp">Uptime: 19 yrs</span>
 </div>
@@ -89,7 +89,7 @@ footer h2{font-style:italic;margin-bottom:16px}
 </div>
 
 <div class="frame reveal">
-  <div class="cap"><span>Fig 01 · transaction lifecycle</span><span class="tab">auto 00B7 click to explore</span></div>
+  <div class="cap"><span>Fig 01 · transaction lifecycle</span><span class="tab">auto · click to explore</span></div>
   <div class="stage">
     <svg id="lifecycle" viewBox="0 0 1080 300" width="100%" role="img" aria-label="Transaction lifecycle with failure modes">
       <line x1="70" y1="150" x2="1010" y2="150" class="stroke-rule" stroke-width="1.5"/>
@@ -144,7 +144,7 @@ footer h2{font-style:italic;margin-bottom:16px}
   <h2>The spine.</h2>
   <p class="sub">Node size = team &amp; scope. Tap any company to read the log entry.</p>
   <div class="frame" style="margin-top:34px">
-    <div class="cap"><span>2006 ——————————————— 2026</span><span class="tab">auto 00B7 click a node</span></div>
+    <div class="cap"><span>2006 ——————————————— 2026</span><span class="tab">auto · click a node</span></div>
     <div class="stage">
       <svg viewBox="0 0 1080 190" width="100%" role="img" aria-label="Career timeline 2006 to 2026">
         <line x1="60" y1="95" x2="1020" y2="95" class="stroke-rule" stroke-width="1.5"/>
@@ -160,22 +160,24 @@ footer h2{font-style:italic;margin-bottom:16px}
 </section>
 
 <section class="reveal">
-  <div class="eyebrow">Fig 05 · cache-warming on login</div>
-  <h2>Keeping the data warm.</h2>
-  <p class="sub">When a user logs in, the Processor Gateway warms Elasticsearch <em>before</em> they land — so accounts and transactions are already there. It's a round-trip: a login event goes out on Pulsar, the Gateway consumes it, fetches from the processor, and indexes the result. Watch it run, or switch the login scope.</p>
+  <div class="eyebrow">Fig 05 · read/write cache, 15-min TTL</div>
+  <h2>Fast, and never stale.</h2>
+  <p class="sub">SpendTrack is the preferred system of record — all updates route through the Processor Gateway to SpendTrack, which talks to the processor APIs (Fiserv/Stifel Optis over REST, TSYS TS1/TS2 over SOAP). Elasticsearch is a 15-minute warm cache in front of it. Reads serve from ES; only a login, an expired account, or an update goes back to the processor. That's what lifts TPS — the processor stops getting hit on every read. Pick a scenario and watch which path lights up.</p>
   <div class="frame" style="margin-top:34px">
     <div class="cap">
-      <span>login &#8594; gateway &#8594; processor &#8594; warm index</span>
-      <span class="toggle" role="group" aria-label="Login scope">
-        <button class="tg on" id="tgCompany" aria-pressed="true">Company admin</button>
-        <button class="tg" id="tgSingle" aria-pressed="false">Single account</button>
+      <span>preferred SOR: spendtrack · cache: elasticsearch</span>
+      <span class="toggle" role="group" aria-label="Scenario">
+        <button class="tg on" id="scLogin" aria-pressed="true">Login</button>
+        <button class="tg" id="scWarm" aria-pressed="false">Read &lt;15m</button>
+        <button class="tg" id="scStale" aria-pressed="false">Read &gt;15m</button>
+        <button class="tg" id="scWrite" aria-pressed="false">Lock card</button>
       </span>
     </div>
     <div class="stage">
-      <svg viewBox="0 0 1000 420" width="100%" role="img" aria-label="Cache-warming sequence: login event through Processor Gateway to Elasticsearch">
+      <svg viewBox="0 0 1000 440" width="100%" role="img" aria-label="Read and write caching flow with 15-minute TTL and write-through on updates">
         <g id="arch"></g>
       </svg>
-      <p id="archCaption" class="sub" style="margin-top:8px">&#9655; Login triggered — following the event through the system.</p>
+      <p id="archCaption" class="sub" style="margin-top:8px">&#9655; Login — accounts + transactions fetched from the processor and warmed into Elasticsearch.</p>
     </div>
   </div>
 </section>
@@ -188,7 +190,7 @@ footer h2{font-style:italic;margin-bottom:16px}
     <a href="mailto:deveshgote@hotmail.com">Email</a>
     <a href="https://www.linkedin.com/in/devessh" target="_blank" rel="noopener">LinkedIn</a>
   </div>
-  <p class="sig">Devesh Gote · Pune, Maharashtra, India · thedevesh.com</p>
+  <p class="sig">Devesh · Pune, Maharashtra, India · thedevesh.com</p>
 </footer>
 
 </div>
@@ -227,7 +229,7 @@ lcStages.forEach(s=>{
   nodesG.appendChild(g);
 });
 const flow=document.getElementById('flowline');
-new IntersectionObserver((es,obs)=>{es.forEach(e=>{if(e.isIntersecting){if(!reduce)flow.style.transition='stroke-dashoffset 2s ease';flow.style.strokeDashoffset='0';obs.disconnect();}});},{threshold:.3}).observe(flow);
+new IntersectionObserver((es,obs)=>{es.forEach(e=>{if(e.isIntersecting){if(!reduce)flow.style.transition='stroke-dashoffset 2s ease';flow.style.strokeDashoffset='0';obs.disconnect();}});},{threshold:.15}).observe(flow);
 
 const BEFORE_W=920,AFTER_W=Math.round(920*(45/480));
 function runSettle(){
@@ -239,7 +241,7 @@ function runSettle(){
   requestAnimationFrame(step);
 }
 document.getElementById('replaySettle').addEventListener('click',runSettle);
-new IntersectionObserver((es,obs)=>{es.forEach(e=>{if(e.isIntersecting){runSettle();obs.disconnect();}});},{threshold:.4}).observe(document.getElementById('barBefore'));
+(()=>{const bb=document.getElementById('barBefore');const tgt=bb.ownerSVGElement||bb;new IntersectionObserver((es,obs)=>{es.forEach(e=>{if(e.isIntersecting){runSettle();obs.disconnect();}});},{threshold:.15}).observe(tgt);})();
 
 const onb=[
   {co:"TSYS",cap:"TSYS — configurable card-application forms let banks self-serve their own onboarding."},
@@ -291,167 +293,220 @@ spineData.forEach(d=>{
 
 const arch=document.getElementById('arch'),archCap=document.getElementById('archCaption');
 
-/* ---- original, recognizable tech glyphs (drawn, not trademarked logos) ---- */
+/* ---- drawn glyphs (not trademarked logos) ---- */
 const ICON={
   pulsar(cx,cy){const g=mk('g',{});[7,13,19].forEach((r,i)=>g.appendChild(mk('circle',{cx,cy,r,fill:'none',stroke:'var(--accent)','stroke-width':1.6,opacity:1-i*0.28})));g.appendChild(mk('circle',{cx,cy,r:3,fill:'var(--accent)'}));return g;},
   elastic(cx,cy){const g=mk('g',{});[-8,-1,6].forEach((dy,i)=>g.appendChild(mk('rect',{x:cx-13,y:cy+dy,width:26-i*2,height:5,rx:1,fill:'none',stroke:'var(--paper)','stroke-width':1.4})));return g;},
   directory(cx,cy){const g=mk('g',{});const pts=[[cx,cy-9],[cx-11,cy+7],[cx+11,cy+7]];pts.forEach(p=>{g.appendChild(mk('line',{x1:cx,y1:cy,x2:p[0],y2:p[1],stroke:'var(--paper)','stroke-width':1.2}));g.appendChild(mk('circle',{cx:p[0],cy:p[1],r:3.5,fill:'var(--paper)'}));});g.appendChild(mk('circle',{cx,cy,r:3.5,fill:'var(--accent)'}));return g;},
   plug(cx,cy){const g=mk('g',{});g.appendChild(mk('rect',{x:cx-9,y:cy-8,width:18,height:16,rx:2,fill:'none',stroke:'var(--paper)','stroke-width':1.4}));g.appendChild(mk('line',{x1:cx-4,y1:cy-8,x2:cx-4,y2:cy-13,stroke:'var(--paper)','stroke-width':1.4}));g.appendChild(mk('line',{x1:cx+4,y1:cy-8,x2:cx+4,y2:cy-13,stroke:'var(--paper)','stroke-width':1.4}));return g;},
-  // gateway — a doorway/arch with an arrow through it
   gateway(cx,cy){const g=mk('g',{});g.appendChild(mk('path',{d:`M${cx-12} ${cy+9} v-12 a12 12 0 0 1 24 0 v12`,fill:'none',stroke:'var(--paper)','stroke-width':1.4}));g.appendChild(mk('line',{x1:cx-16,y1:cy+9,x2:cx+16,y2:cy+9,stroke:'var(--paper)','stroke-width':1.4}));g.appendChild(mk('circle',{cx:cx,cy:cy+1,r:2.5,fill:'var(--accent)'}));return g;},
-  // user — head + shoulders
   user(cx,cy){const g=mk('g',{});g.appendChild(mk('circle',{cx,cy:cy-5,r:5,fill:'none',stroke:'var(--paper)','stroke-width':1.4}));g.appendChild(mk('path',{d:`M${cx-9} ${cy+9} a9 9 0 0 1 18 0`,fill:'none',stroke:'var(--paper)','stroke-width':1.4}));return g;},
-  // single-writer lock — cluster singleton
   singleton(cx,cy){const g=mk('g',{});g.appendChild(mk('rect',{x:cx-9,y:cy-2,width:18,height:13,rx:2,fill:'none',stroke:'var(--paper)','stroke-width':1.4}));g.appendChild(mk('path',{d:`M${cx-5} ${cy-2} v-4 a5 5 0 0 1 10 0 v4`,fill:'none',stroke:'var(--paper)','stroke-width':1.4}));g.appendChild(mk('circle',{cx,cy:cy+4,r:1.6,fill:'var(--accent)'}));return g;}
 };
 
-/* geometry: left→right pipeline */
-const NY={user:70, dir:70, gw:70, es:70};   // top row not used uniformly; explicit below
+/* geometry */
 const P={
-  user:{x:70,y:210},        // 1 user login
-  dir:{x:250,y:210},        // 2 directory publishes
-  pulsar:{x:470,y:210},     // 3 pulsar backbone (glyph)
-  gw:{x:680,y:210},         // 4 processor gateway consumes
-  proc:{x:470,y:360},       // processor: gateway fetches accounts + txns
-  singleton:{x:680,y:360},  // cluster singleton: single-writer + dedup
-  es:{x:900,y:210}          // 5 elasticsearch warm index
+  user:{x:70,y:150},
+  dir:{x:250,y:150},
+  pulsar:{x:440,y:150},
+  gw:{x:640,y:150},
+  es:{x:880,y:150},
+  spend:{x:470,y:330},   // SpendTrack — preferred SOR
+  proc:{x:650,y:330},    // Processor APIs (REST / SOAP)
+  single:{x:840,y:330}   // cluster singleton on write path
 };
 
-/* tenant chips under the processor */
-const tenants=["TSYS · TS1","TSYS · TS2","Fiserv · Optis","Stifel · Optis"];
+const tenants=[
+  {t:"TSYS · TS1", p:"SOAP"},
+  {t:"TSYS · TS2", p:"SOAP"},
+  {t:"Fiserv · Optis", p:"REST"},
+  {t:"Stifel · Optis", p:"REST"}
+];
 
-/* ---- static structure ---- */
-// pulsar spine (short, vertical accent bar behind glyph to read as backbone)
-arch.appendChild(mk('line',{x1:P.pulsar.x,y1:120,x2:P.pulsar.x,y2:300,stroke:'var(--accent)','stroke-width':3}));
-arch.appendChild(mk('line',{x1:P.pulsar.x+5,y1:120,x2:P.pulsar.x+5,y2:300,stroke:'var(--accent)','stroke-width':1,opacity:.35}));
-const plbl=mk('text',{x:P.pulsar.x,y:108,'text-anchor':'middle',class:'mono-label accent'});plbl.textContent='APACHE PULSAR';arch.appendChild(plbl);
+/* wire helper: returns path d, stores element by id, supports dashed */
+function wire(x1,y1,x2,y2,id,dashed){const attrs={d:`M${x1} ${y1} C ${(x1+x2)/2} ${y1}, ${(x1+x2)/2} ${y2}, ${x2} ${y2}`,class:'seg stroke-rule','stroke-width':1.3,fill:'none',id:id};if(dashed)attrs['stroke-dasharray']='4 4';const p=mk('path',attrs);arch.appendChild(p);return {d:attrs.d,el:p};}
 
-/* wire helper */
-function wire(x1,y1,x2,y2,id){const p=mk('path',{d:`M${x1} ${y1} C ${(x1+x2)/2} ${y1}, ${(x1+x2)/2} ${y2}, ${x2} ${y2}`,class:'stroke-rule','stroke-width':1.3,fill:'none',id:id});arch.appendChild(p);return `M${x1} ${y1} C ${(x1+x2)/2} ${y1}, ${(x1+x2)/2} ${y2}, ${x2} ${y2}`;}
+/* pulsar backbone bar */
+arch.appendChild(mk('line',{x1:P.pulsar.x,y1:70,x2:P.pulsar.x,y2:230,stroke:'var(--accent)','stroke-width':3}));
+arch.appendChild(mk('line',{x1:P.pulsar.x+5,y1:70,x2:P.pulsar.x+5,y2:230,stroke:'var(--accent)','stroke-width':1,opacity:.35}));
+const plbl=mk('text',{x:P.pulsar.x,y:58,'text-anchor':'middle',class:'mono-label accent'});plbl.textContent='APACHE PULSAR';arch.appendChild(plbl);
 
-// segment paths (store d for packet animation)
+/* segments */
 const SEG={};
-SEG.login = wire(P.user.x+30, P.user.y, P.dir.x-34, P.dir.y,'w-login');
-SEG.publish = wire(P.dir.x+34, P.dir.y, P.pulsar.x-8, P.pulsar.y,'w-pub');
-SEG.consume = wire(P.pulsar.x+8, P.pulsar.y, P.gw.x-34, P.gw.y,'w-con');
-SEG.fetch = wire(P.gw.x-12, P.gw.y+26, P.proc.x+12, P.proc.y-26,'w-fetch');    // gateway ↓ processor
-SEG.dedup = wire(P.proc.x+34, P.proc.y, P.singleton.x-34, P.singleton.y,'w-dd'); // processor → singleton
-SEG.index = wire(P.singleton.x+12, P.singleton.y-26, P.es.x-12, P.es.y+26,'w-index'); // singleton ↑ ES
+SEG.login   = wire(P.user.x+30, P.user.y, P.dir.x-34, P.dir.y,'s-login');
+SEG.publish = wire(P.dir.x+34, P.dir.y, P.pulsar.x-8, P.pulsar.y,'s-pub');
+SEG.consume = wire(P.pulsar.x+8, P.pulsar.y, P.gw.x-34, P.gw.y,'s-con');
+SEG.fetch   = wire(P.gw.x-12, P.gw.y+26, P.spend.x+12, P.spend.y-26,'s-fetch');     // gateway ↓ spendtrack
+SEG.sor     = wire(P.spend.x+34, P.spend.y, P.proc.x-34, P.proc.y,'s-sor');         // spendtrack → processor apis
+SEG.dedup   = wire(P.proc.x+34, P.proc.y, P.single.x-34, P.single.y,'s-dd');        // processor apis → singleton
+SEG.index   = wire(P.single.x, P.single.y-26, P.es.x, P.es.y+26,'s-index');         // singleton ↑ ES
+SEG.read    = wire(P.es.x-34, P.es.y, P.gw.x+34, P.gw.y,'s-read');                   // ES → gateway (serve read)
+SEG.serve   = wire(P.gw.x-30, P.gw.y-6, P.user.x+30, P.user.y-6,'s-serve');          // gateway → user (display)
+// write-through: gateway ↓ spendtrack (always visible, dashed accent)
+SEG.write   = wire(P.gw.x+14, P.gw.y+26, P.spend.x+26, P.spend.y-26,'s-write',true);
 
-/* node tiles */
+/* tile */
 function tile(x,y,ic,label,sub){
   const g=mk('g',{});
-  const r=mk('rect',{x:x-34,y:y-26,width:68,height:52,rx:4,fill:'var(--panel)',stroke:'var(--rule-2)','stroke-width':1.5,class:'ring',id:'tile-'+label.replace(/\W/g,'')});
+  const r=mk('rect',{x:x-34,y:y-26,width:68,height:52,rx:4,fill:'var(--panel)',stroke:'var(--rule-2)','stroke-width':1.5,class:'ring'});
   g.appendChild(r);g.appendChild(ICON[ic](x,y-4));
-  const t=mk('text',{x:x,y:y+40,'text-anchor':'middle',class:'mono-label'});t.textContent=label;g.appendChild(t);
-  if(sub){const s=mk('text',{x:x,y:y+52,'text-anchor':'middle',class:'mono-label'});s.textContent=sub;s.style.fontSize='8px';s.style.opacity=.7;g.appendChild(s);}
+  const t=mk('text',{x,y:y+40,'text-anchor':'middle',class:'mono-label'});t.textContent=label;g.appendChild(t);
+  if(sub){const s=mk('text',{x,y:y+52,'text-anchor':'middle',class:'mono-label'});s.textContent=sub;s.style.fontSize='8px';s.style.opacity=.7;g.appendChild(s);}
   arch.appendChild(g);return r;
 }
 const T={};
-T.user=tile(P.user.x,P.user.y,'user','User','login');
+T.user=tile(P.user.x,P.user.y,'user','User','login · read · update');
 T.dir=tile(P.dir.x,P.dir.y,'directory','Directory','publishes event');
 arch.appendChild(ICON.pulsar(P.pulsar.x,P.pulsar.y));
-const pcap=mk('text',{x:P.pulsar.x,y:P.pulsar.y+44,'text-anchor':'middle',class:'mono-label'});pcap.textContent='backbone';arch.appendChild(pcap);
-T.gw=tile(P.gw.x,P.gw.y,'gateway','Processor Gateway','consumes · warms');
-T.proc=tile(P.proc.x,P.proc.y,'plug','Processor','fetch accounts + txns');
-T.single=tile(P.singleton.x,P.singleton.y,'singleton','Cluster Singleton','single-writer · dedup');
-T.es=tile(P.es.x,P.es.y,'elastic','Elasticsearch','warm index');
+const pcap=mk('text',{x:P.pulsar.x,y:P.pulsar.y+40,'text-anchor':'middle',class:'mono-label'});pcap.textContent='backbone';arch.appendChild(pcap);
+T.gw=tile(P.gw.x,P.gw.y,'gateway','Processor Gateway','routes reads/writes');
+T.spend=tile(P.spend.x,P.spend.y,'plug','SpendTrack','preferred SOR');
+T.proc=tile(P.proc.x,P.proc.y,'plug','Processor APIs','REST · SOAP');
+T.single=tile(P.single.x,P.single.y,'singleton','Cluster Singleton','single-writer · dedup');
+T.es=tile(P.es.x,P.es.y,'elastic','Elasticsearch','15-min warm cache');
 
-// tenant chips below the processor (2x2 grid)
+/* TTL clock on ES */
+const clk=mk('g',{});
+const clkC={x:P.es.x+30,y:P.es.y-34};
+clk.appendChild(mk('circle',{cx:clkC.x,cy:clkC.y,r:13,fill:'var(--panel)',stroke:'var(--rule-2)','stroke-width':1.3}));
+const hand=mk('line',{x1:clkC.x,y1:clkC.y,x2:clkC.x,y2:clkC.y-9,stroke:'var(--accent)','stroke-width':1.6,id:'ttlHand'});
+clk.appendChild(hand);
+clk.appendChild(mk('circle',{cx:clkC.x,cy:clkC.y,r:1.6,fill:'var(--accent)'}));
+const clkT=mk('text',{x:clkC.x,y:clkC.y+24,'text-anchor':'middle',class:'mono-label',id:'ttlTxt'});clkT.textContent='TTL 15m';clkT.style.fontSize='8px';clk.appendChild(clkT);
+arch.appendChild(clk);
+
+/* write-through label */
+const wl=mk('text',{x:(P.gw.x+P.spend.x)/2-24,y:(P.gw.y+P.spend.y)/2,'text-anchor':'end',class:'mono-label accent'});wl.textContent='write-through';wl.style.fontSize='8px';wl.style.opacity=.8;arch.appendChild(wl);
+
+/* tenant chips below Processor APIs, tagged by protocol */
 tenants.forEach((tn,i)=>{
-  const cw=88,col=i%2,rowi=Math.floor(i/2);
-  const cx=P.proc.x-92+col*96, cy=P.proc.y+48+rowi*24;
+  const cw=96,col=i%2,rowi=Math.floor(i/2);
+  const cx=P.proc.x-100+col*104, cy=P.proc.y+48+rowi*22;
   arch.appendChild(mk('rect',{x:cx,y:cy-9,width:cw,height:18,rx:9,fill:'var(--panel)',stroke:'var(--rule-2)','stroke-width':1}));
-  const tt=mk('text',{x:cx+cw/2,y:cy+3,'text-anchor':'middle',class:'mono-label'});tt.textContent=tn;tt.style.fontSize='8px';arch.appendChild(tt);
+  const tt=mk('text',{x:cx+8,y:cy+3,class:'mono-label'});tt.textContent=tn.t;tt.style.fontSize='7.5px';arch.appendChild(tt);
+  const pp=mk('text',{x:cx+cw-8,y:cy+3,'text-anchor':'end',class:'mono-label accent'});pp.textContent=tn.p;pp.style.fontSize='7.5px';arch.appendChild(pp);
 });
-arch.appendChild(mk('line',{x1:P.proc.x,y1:P.proc.y+26,x2:P.proc.x,y2:P.proc.y+39,class:'stroke-rule','stroke-width':1,opacity:.5}));
 
-/* moving packet along a segment path */
-function packet(pathD,dur,cls){
-  const c=mk('circle',{r:3.5,fill:'var(--accent)',opacity:0,class:cls||''});
-  arch.appendChild(c);
-  const a=mk('animateMotion',{dur:dur+'s',repeatCount:'1',path:pathD,fill:'freeze',begin:'indefinite'});
-  c.appendChild(a);
+/* TPS callout box */
+const tps=mk('g',{});
+tps.appendChild(mk('rect',{x:30,y:300,width:190,height:96,rx:4,fill:'var(--panel)',stroke:'var(--rule-2)','stroke-width':1}));
+const tt1=mk('text',{x:46,y:324,class:'mono-label accent'});tt1.textContent='PROCESSOR TPS';tps.appendChild(tt1);
+const mkbar=(y,w,col,lab)=>{tps.appendChild(mk('rect',{x:46,y:y,width:w,height:12,fill:col}));const l=mk('text',{x:46,y:y-4,class:'mono-label'});l.textContent=lab;l.style.fontSize='8px';tps.appendChild(l);};
+mkbar(348,158,'var(--rule-2)','before · call on every read');
+mkbar(378,40,'var(--accent)','after · login/miss/write only');
+const redu=mk('text',{x:210,y:394,'text-anchor':'end',class:'mono-label accent'});redu.textContent='processor load ↓';redu.style.fontSize='8px';tps.appendChild(redu);
+arch.appendChild(tps);
+
+/* ---- animation infra ---- */
+function pulse(r){r&&(r.setAttribute('stroke','var(--accent)'),r.setAttribute('stroke-width',2.5));}
+function calm(r){r&&(r.setAttribute('stroke','var(--rule-2)'),r.setAttribute('stroke-width',1.5));}
+function resetTiles(){Object.values(T).forEach(calm);arch.querySelectorAll('.seg').forEach(s=>{s.setAttribute('stroke','var(--rule-2)');s.setAttribute('opacity',1);});}
+function packet(seg,dur,color){
+  const c=mk('circle',{r:3.5,fill:color||'var(--accent)',opacity:0});arch.appendChild(c);
+  const a=mk('animateMotion',{dur:dur+'s',repeatCount:'1',path:seg.d,fill:'freeze',begin:'indefinite'});c.appendChild(a);
   return {c,a};
 }
-/* highlight a tile momentarily */
-function pulse(r){r.setAttribute('stroke','var(--accent)');r.setAttribute('stroke-width',2.5);}
-function calm(r){r.setAttribute('stroke','var(--rule-2)');r.setAttribute('stroke-width',1.5);}
+function litSeg(seg,color){seg.el.setAttribute('stroke',color||'var(--accent)');}
 
-/* scope state */
-let scope='company'; // or 'single'
+/* scenarios: each is an ordered list of hops */
+const RED='#F4A24A', GRN='var(--accent)';
+function S_login(){return [
+  {seg:SEG.login,from:T.user,to:T.dir,cap:'<b style="color:var(--accent)">Login</b> — user signs in; Directory captures the event.'},
+  {seg:SEG.publish,from:T.dir,to:null,cap:'<b style="color:var(--accent)">Publish</b> — login event onto the Pulsar backbone.'},
+  {seg:SEG.consume,from:null,to:T.gw,cap:'<b style="color:var(--accent)">Consume</b> — Processor Gateway picks it up.'},
+  {seg:SEG.fetch,from:T.gw,to:T.spend,cap:'<b style="color:var(--accent)">Fetch</b> — Gateway goes to <b>SpendTrack</b>, the preferred system of record.'},
+  {seg:SEG.sor,from:T.spend,to:T.proc,cap:'<b style="color:var(--accent)">Processor call</b> — SpendTrack pulls accounts + transactions via the processor APIs — Optis over REST, TS1/TS2 over SOAP.'},
+  {seg:SEG.dedup,from:T.proc,to:T.single,cap:'<b style="color:var(--accent)">Dedup</b> — every write funnels through the Akka cluster singleton: single-writer, exactly-once, no double-index.'},
+  {seg:SEG.index,from:T.single,to:T.es,cap:'<b style="color:var(--accent)">Warm</b> — deduped data indexed into Elasticsearch. TTL clock starts (15m).'}
+];}
+function S_warm(){return [
+  {seg:SEG.read,from:T.es,to:T.gw,cap:'<b style="color:var(--accent)">Read &lt;15m</b> — account still warm; served straight from Elasticsearch. The processor is <b>not</b> touched.',color:GRN},
+  {seg:SEG.serve,from:T.gw,to:T.user,cap:'<b style="color:var(--accent)">Serve</b> — sub-ms read from cache. This is the TPS win: reads bypass SpendTrack and the processors.',color:GRN}
+];}
+function S_stale(){return [
+  {seg:SEG.read,from:T.es,to:T.gw,cap:'<b style="color:'+RED+'">Read &gt;15m</b> — cached account is stale; TTL expired.',color:RED,dashed:true},
+  {seg:SEG.fetch,from:T.gw,to:T.spend,cap:'<b style="color:var(--accent)">Cache miss</b> — Gateway goes back to SpendTrack for a fresh copy.'},
+  {seg:SEG.sor,from:T.spend,to:T.proc,cap:'<b style="color:var(--accent)">Processor call</b> — SpendTrack refetches from the processor APIs.'},
+  {seg:SEG.dedup,from:T.proc,to:T.single,cap:'<b style="color:var(--accent)">Dedup</b> — refreshed data through the single-writer.'},
+  {seg:SEG.index,from:T.single,to:T.es,cap:'<b style="color:var(--accent)">Re-warm</b> — Elasticsearch updated, TTL clock resets to 15m.'},
+  {seg:SEG.serve,from:T.gw,to:T.user,cap:'<b style="color:var(--accent)">Serve</b> — fresh account returned. Next 15m of reads are free again.',color:GRN}
+];}
+function S_write(){return [
+  {seg:SEG.write,from:T.user,to:T.gw,cap:'<b style="color:'+RED+'">Lock card</b> — user issues an update.',color:RED},
+  {seg:SEG.write,from:T.gw,to:T.spend,cap:'<b style="color:'+RED+'">Write-through</b> — updates route through the Gateway to <b>SpendTrack</b> first. Direct processor updates aren\'t blocked, but SpendTrack is the preferred SOR.',color:RED},
+  {seg:SEG.sor,from:T.spend,to:T.proc,cap:'<b style="color:var(--accent)">Push to processor</b> — SpendTrack propagates the change to the processor API (REST / SOAP).'},
+  {seg:SEG.dedup,from:T.proc,to:T.single,cap:'<b style="color:var(--accent)">Dedup</b> — the change flows through the single-writer.'},
+  {seg:SEG.index,from:T.single,to:T.es,cap:'<b style="color:var(--accent)">Refresh now</b> — that account is re-indexed in Elasticsearch immediately — regardless of the timer. Data is never stale.'}
+];}
 
-/* the 6-step sequence */
-const steps=[
-  {seg:SEG.login, from:T.user, to:T.dir, cap:()=>'<b style="color:var(--accent)">1 · Login</b> — a '+(scope==='company'?'company-admin':'single-account')+' user signs in.'},
-  {seg:SEG.publish, from:T.dir, to:null, cap:()=>'<b style="color:var(--accent)">2 · Directory publishes</b> — the login event goes onto the Apache Pulsar backbone.'},
-  {seg:SEG.consume, from:null, to:T.gw, cap:()=>'<b style="color:var(--accent)">3 · Gateway consumes</b> — the Processor Gateway picks up the login event from Pulsar.'},
-  {seg:SEG.fetch, from:T.gw, to:T.proc, cap:()=>'<b style="color:var(--accent)">4 · Fetch</b> — '+(scope==='company'?'company admin → pull the <b>whole company</b>: every account + its transactions.':'single-account user → pull <b>just that one account</b> and its transactions.')},
-  {seg:SEG.dedup, from:T.proc, to:T.single, cap:()=>'<b style="color:var(--accent)">5 · Single-writer</b> — every write funnels through one Akka cluster singleton. It <b>deduplicates</b> so a re-login or overlapping refresh never double-indexes — exactly-once, even under pod restarts.'},
-  {seg:SEG.index, from:T.single, to:T.es, cap:()=>'<b style="color:var(--accent)">6 · Warm index</b> — deduped results land in Elasticsearch, warm and ready before the UI asks.'}
-];
-
-let seqTimer=null, running=false;
-function runStep(i){
-  if(i>=steps.length){running=false;archCap.innerHTML='&#10003; Data warm. UI reads from Elasticsearch instantly. <span style="opacity:.6">Replays automatically.</span>';seqTimer=setTimeout(()=>{startSeq();},2600);return;}
-  const s=steps[i];
-  archCap.innerHTML=s.cap();
-  if(s.from)pulse(s.from);
-  // fetch step: if company scope, fan multiple packets
-  const isFan=(s.seg===SEG.fetch && scope==='company');
-  if(reduce){
-    if(s.to)pulse(s.to);
-    seqTimer=setTimeout(()=>{if(s.from)calm(s.from);runStep(i+1);},700);
-    return;
+let seqTimer=null;
+function runHop(hops,i){
+  if(i>=hops.length){
+    archCap.innerHTML='&#10003; '+scenarioDone[scenario];
+    seqTimer=setTimeout(()=>play(scenario),2800);return;
   }
-  const count=isFan?3:1;
-  let done=0;
-  for(let k=0;k<count;k++){
-    const {c,a}=packet(s.seg,0.9,'');
-    setTimeout(()=>{c.setAttribute('opacity',1);a.beginElement();},k*160);
-    a.addEventListener('endEvent',()=>{
-      c.setAttribute('opacity',0);c.remove();
-      done++;
-      if(done===count){
-        if(s.to)pulse(s.to);
-        setTimeout(()=>{if(s.from)calm(s.from);},400);
-        seqTimer=setTimeout(()=>runStep(i+1),650);
-      }
-    });
-  }
+  const h=hops[i];
+  archCap.innerHTML=h.cap;
+  pulse(h.from); litSeg(h.seg,h.color);
+  if(h.dashed)h.seg.el.setAttribute('stroke-dasharray','4 4');
+  if(reduce){pulse(h.to);seqTimer=setTimeout(()=>{calm(h.from);runHop(hops,i+1);},800);return;}
+  const {c,a}=packet(h.seg,0.9,h.color);
+  setTimeout(()=>{c.setAttribute('opacity',1);a.beginElement();},20);
+  a.addEventListener('endEvent',()=>{c.setAttribute('opacity',0);c.remove();pulse(h.to);setTimeout(()=>calm(h.from),350);seqTimer=setTimeout(()=>runHop(hops,i+1),620);});
 }
-function resetTiles(){Object.values(T).forEach(calm);}
-function startSeq(){if(seqTimer)clearTimeout(seqTimer);resetTiles();running=true;runStep(0);}
-
-/* scope toggle */
-const tgC=document.getElementById('tgCompany'),tgS=document.getElementById('tgSingle');
-function setScope(s){scope=s;
-  tgC.classList.toggle('on',s==='company');tgS.classList.toggle('on',s==='single');
-  tgC.setAttribute('aria-pressed',s==='company');tgS.setAttribute('aria-pressed',s==='single');
-  startSeq();
+const scenarioDone={
+  login:'Warm. Accounts + transactions in Elasticsearch, 15-min TTL running.',
+  warm:'Served from cache — processor untouched. Replaying.',
+  stale:'Refreshed and re-warmed. TTL reset. Replaying.',
+  write:'System of record + cache both updated. Never stale. Replaying.'
+};
+const builders={login:S_login,warm:S_warm,stale:S_stale,write:S_write};
+let scenario='login';
+function play(s){scenario=s;if(seqTimer)clearTimeout(seqTimer);resetTiles();
+  // keep write-through dashed line always faintly visible
+  SEG.write.el.setAttribute('stroke-dasharray','4 4');
+  runHop(builders[s](),0);
 }
-tgC.addEventListener('click',()=>setScope('company'));
-tgS.addEventListener('click',()=>setScope('single'));
 
-/* start when scrolled into view */
-new IntersectionObserver((es,obs)=>{es.forEach(e=>{if(e.isIntersecting){startSeq();obs.disconnect();}});},{threshold:.4}).observe(arch);
+/* TTL clock hand rotation (visual only) */
+if(!reduce){let ang=0;setInterval(()=>{ang=(ang+6)%360;document.getElementById('ttlHand').setAttribute('transform',`rotate(${ang} ${clkC.x} ${clkC.y})`);},120);}
+
+/* scenario buttons */
+const btns={login:'scLogin',warm:'scWarm',stale:'scStale',write:'scWrite'};
+Object.entries(btns).forEach(([k,id])=>{
+  const b=document.getElementById(id);
+  b.addEventListener('click',()=>{Object.values(btns).forEach(o=>{const x=document.getElementById(o);x.classList.remove('on');x.setAttribute('aria-pressed','false');});b.classList.add('on');b.setAttribute('aria-pressed','true');play(k);});
+});
+
+/* start on scroll */
+new IntersectionObserver((es,obs)=>{es.forEach(e=>{if(e.isIntersecting){play('login');obs.disconnect();}});},{threshold:.15}).observe(arch.ownerSVGElement||arch);
 
 /* ---------- AUTOPLAY: cycle each figure's states when in view ---------- */
 function makeCycler(acts,ms){
   let timer=null,idx=0,started=false,stopped=false;
   const tick=()=>{acts[idx%acts.length]();idx++;timer=setTimeout(tick,ms);};
   return {
-    start(){if(started||stopped||reduce)return;started=true;idx=0;tick();},
+    start(){if(started||stopped)return;started=true;idx=0;tick();},
     stop(){stopped=true;if(timer)clearTimeout(timer);}
   };
 }
 const lcCyc=makeCycler(lcActs,2600);
 const onbCyc=makeCycler(onbActs,2600);
 const spineCyc=makeCycler(spineActs,3000);
-function autoOn(el,cyc){new IntersectionObserver((es,obs)=>{es.forEach(e=>{if(e.isIntersecting){cyc.start();obs.disconnect();}});},{threshold:.5}).observe(el);}
+function autoOn(el,cyc){const target=el.ownerSVGElement||el;new IntersectionObserver((es,obs)=>{es.forEach(e=>{if(e.isIntersecting){cyc.start();obs.disconnect();}});},{threshold:.15}).observe(target);}
 autoOn(document.getElementById('lifecycle'),lcCyc);
 autoOn(document.getElementById('socket'),onbCyc);
 autoOn(document.getElementById('spine'),spineCyc);
+
+/* safety net: if any figure is already in view at load (observer may not fire), start it */
+function inView(el){const svg=el.ownerSVGElement||el;const r=svg.getBoundingClientRect();return r.top<innerHeight&&r.bottom>0;}
+window.addEventListener('load',()=>{setTimeout(()=>{
+  if(inView(document.getElementById('lifecycle')))lcCyc.start();
+  if(inView(document.getElementById('barBefore')))runSettle();
+  if(inView(document.getElementById('socket')))onbCyc.start();
+  if(inView(document.getElementById('spine')))spineCyc.start();
+  const av=document.getElementById('arch');if(inView(av))play('login');
+},400);});
 </script>
 </body>
 </html>
