@@ -228,7 +228,7 @@ footer h2{font-style:italic;margin-bottom:16px}
   <div class="skillrow"><b>Architecture</b><span>Microservices, Event-Driven Systems, DDD, CQRS, gRPC, REST, SOAP</span></div>
   <div class="skillrow"><b>Quality &amp; Delivery</b><span>Built-In Quality, Testcontainers, TDD, container-backed integration testing</span></div>
   <div class="skillrow"><b>Data &amp; Messaging</b><span>Apache Pulsar, Elasticsearch, PostgreSQL, Oracle, Kubernetes, AWS</span></div>
-  <div class="skillrow" style="margin-bottom:20px"><b>Leadership</b><span>Org design, hiring, technical strategy, cross-functional delivery</span></div>
+  <div class="skillrow" style="margin-bottom:20px"><b>Leadership</b><span>Org design, hiring frameworks, technical strategy, architecture RFCs, incident ownership, cross-functional delivery</span></div>
 
   <h3>Experience</h3>
 
@@ -236,8 +236,10 @@ footer h2{font-style:italic;margin-bottom:16px}
   <ul>
     <li>Lead a 10-person engineering team owning 30+ microservices across the payments platform.</li>
     <li>Reduced settlement processing time by 90%, from 8 hours to 45 minutes, by re-architecting the settlement engine for parallel processing.</li>
+    <li>Ended a recurring source of delayed merchant payouts: the settlement engine's acquirer file — a strict 80-byte fixed-record format — used to get rejected outright by the acquirer when it contained duplicate transactions. Built a lightweight duplicate check that runs before each record is written to the file, using a dynamically configurable set of key fields to define transaction uniqueness — so it doesn't depend on the client passing an idempotency key. Started in-memory, then extended to a self-cleaning file-based store; now runs underneath multi-million-transaction settlement services with zero acquirer rejections since.</li>
     <li>Designed and deployed an enterprise-grade idempotency key framework guaranteeing exactly-once transaction processing across EMEA and US payment ecosystems.</li>
     <li>Introduced Built-In Quality practices, shifting testing from unit-test-heavy to container-backed integration tests using Testcontainers across 30+ services.</li>
+    <li>Regularly present architecture decisions and technical strategy to leadership, driving internal RFCs for major platform changes.</li>
   </ul>
 
   <div class="rrole"><div class="co">Fiserv <span>· Director, Software Development</span></div><div class="dt">2021 — 2025 · Pune</div></div>
@@ -252,6 +254,7 @@ footer h2{font-style:italic;margin-bottom:16px}
     <li>Led the migration from a monolith to event-driven microservices while keeping live customers on the platform throughout.</li>
     <li>Implemented an Akka cluster singleton inside the Processor Gateway to guarantee exactly-once write ordering under pod restarts and churn.</li>
     <li>Built a plugin-based issuer layer using CQRS and DDD to model corporate account hierarchies.</li>
+    <li>Owned production incidents end-to-end — triage, resolution, and post-incident fixes — in a lean team where the buck stopped locally.</li>
   </ul>
 
   <div class="rrole"><div class="co">Infonox <span>(a TSYS Company) · Sr. Software Developer → Manager, App System Development</span></div><div class="dt">2008 — 2020 · Pune</div></div>
@@ -260,6 +263,7 @@ footer h2{font-style:italic;margin-bottom:16px}
     <li>Delivered Transending's underwriting module (credit, OFAC, match-report checks) and Harmony, the inter-product bridge for transaction-lifecycle visibility.</li>
     <li>Integrated with TSYS Card Guard, configuring fraud rules and card controls for the authorization engine underneath card transaction decisions.</li>
     <li>Grew from individual contributor to leading a 10-person team across backend engineering and automation QA.</li>
+    <li>Designed the team's technical hiring framework, integrating HackerRank assessments to standardize evaluation across every open role.</li>
   </ul>
 
   <div class="rrole"><div class="co">Indicus Software <span>· Software Engineer</span></div><div class="dt">2006 — 2008 · Pune</div></div>

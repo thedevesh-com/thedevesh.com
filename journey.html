@@ -212,6 +212,7 @@ footer h2{font-style:italic;margin-bottom:16px}
         <li>Delivered Transending's underwriting module — automated credit, OFAC, and match-report decisioning — plus Harmony, the inter-product bridge for transaction-lifecycle visibility.</li>
         <li>Integrated with TSYS Card Guard, configuring fraud rules and card controls for the authorization engine underneath card transaction decisions.</li>
         <li>Grew from individual contributor to leading a 10-person team spanning backend engineering and automation QA.</li>
+        <li>Designed the team's technical hiring framework, integrating HackerRank assessments to standardize evaluation across every open role.</li>
       </ul>
       <div class="chips"><span class="chip">Java</span><span class="chip">Struts / Spring</span><span class="chip">MyBatis / Hibernate</span><span class="chip">Fraud &amp; Authorization</span><span class="chip">Team Leadership</span></div>
     </div>
@@ -221,11 +222,12 @@ footer h2{font-style:italic;margin-bottom:16px}
       <div class="yr">2020 — 2021</div>
       <h3>SpendLabs</h3>
       <div class="role">Technical Director · Pune</div>
-      <p class="story">A short, intense stop with an outsized architectural mark. The mandate was blunt: take a monolith apart into event-driven microservices without losing a single live customer along the way. That constraint — no downtime, no data loss, no "we'll fix it in the next release" — forced real discipline around ordering and correctness rather than just splitting services along convenient seams.</p>
+      <p class="story">A short, intense stop with an outsized architectural mark. The mandate was blunt: take a monolith apart into event-driven microservices without losing a single live customer along the way. That constraint — no downtime, no data loss, no "we'll fix it in the next release" — forced real discipline around ordering and correctness rather than just splitting services along convenient seams. It was also the leanest team of the five — small enough that when something broke in production, there was no hand-off; you owned it end to end.</p>
       <ul>
         <li>Led the monolith-to-microservices migration with live customers on the platform throughout the transition.</li>
         <li>Implemented an Akka cluster singleton inside the Processor Gateway to guarantee exactly-once write ordering under pod restarts and churn.</li>
         <li>Built a plugin-based issuer layer using CQRS and DDD to model corporate account hierarchies — a new processor became a plugin, not a project.</li>
+        <li>Owned production incidents end-to-end — triage, resolution, and post-incident fixes — in a lean team where the buck stopped locally.</li>
       </ul>
       <div class="chips"><span class="chip">Scala</span><span class="chip">Akka</span><span class="chip">Event-Driven</span><span class="chip">CQRS / DDD</span></div>
     </div>
@@ -253,8 +255,10 @@ footer h2{font-style:italic;margin-bottom:16px}
       <ul>
         <li>Lead a 10-person engineering team owning 30+ microservices across the payments platform.</li>
         <li>Reduced settlement processing time by 90% — 8 hours to 45 minutes — by re-architecting the settlement engine for parallel processing.</li>
+        <li>Ended a recurring source of delayed merchant payouts: the settlement engine's acquirer file — a strict 80-byte fixed-record format — used to get rejected outright by the acquirer when it contained duplicate transactions. Built a lightweight duplicate check before each record is written, using a dynamically configurable set of key fields to define uniqueness — no dependency on the client passing an idempotency key. Started in-memory, now runs underneath multi-million-transaction settlement services with zero acquirer rejections since.</li>
         <li>Designed and deployed an enterprise-grade idempotency key framework guaranteeing exactly-once transaction processing across EMEA and US.</li>
         <li>Introduced Built-In Quality practices, shifting from unit-test-heavy coverage to container-backed integration tests using Testcontainers across 30+ services.</li>
+        <li>Regularly present architecture decisions and technical strategy to leadership, driving internal RFCs for major platform changes.</li>
       </ul>
       <div class="chips"><span class="chip">Microservices</span><span class="chip">Idempotency</span><span class="chip">Testcontainers</span><span class="chip">Kubernetes / AWS</span></div>
     </div>
