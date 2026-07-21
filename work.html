@@ -213,7 +213,7 @@ footer h2{font-style:italic;margin-bottom:16px}
 <section class="reveal">
   <div class="eyebrow">Fig 03 · read/write cache, 15-min TTL</div>
   <h2>Fast, and never stale.</h2>
-  <p class="sub">SpendTrack is the preferred system of record — all updates route through the Processor Gateway to SpendTrack, which talks to the processor APIs (Fiserv/Stifel Optis over REST, TSYS TS1/TS2 over SOAP). Elasticsearch is a 15-minute warm cache in front of it. Reads serve from ES; only a login, an expired account, or an update goes back to the processor. That's what lifts TPS — the processor stops getting hit on every read. Pick a scenario and watch which path lights up.</p>
+  <p class="sub">SpendTrack is the preferred system of record — all updates route through the Processor Gateway to SpendTrack, which talks to the processor APIs (Fiserv/Stifel Optis over REST, TSYS TS1/TS2 over SOAP). The Gateway's write path runs behind an Akka cluster singleton, so every write is single-writer and exactly-once before it reaches SpendTrack. Elasticsearch is a 15-minute warm cache in front of the read path. Reads serve from ES; only a login, an expired account, or an update goes back to the processor. That's what lifts TPS — the processor stops getting hit on every read. Pick a scenario and watch which path lights up.</p>
   <div class="frame" style="margin-top:34px">
     <div class="cap">
       <span>preferred SOR: spendtrack · cache: elasticsearch</span>
@@ -362,10 +362,12 @@ T.user=tile(P.user.x,P.user.y,'user','User','login · read · update');
 T.dir=tile(P.dir.x,P.dir.y,'directory','Directory','publishes event');
 arch.appendChild(ICON.pulsar(P.pulsar.x,P.pulsar.y));
 const pcap=mk('text',{x:P.pulsar.x,y:P.pulsar.y+40,'text-anchor':'middle',class:'mono-label'});pcap.textContent='backbone';arch.appendChild(pcap);
-T.gw=tile(P.gw.x,P.gw.y,'gateway','Processor Gateway','routes reads/writes');
+T.gw=tile(P.gw.x,P.gw.y,'gateway','Processor Gateway','read path · routes to cache');
 T.spend=tile(P.spend.x,P.spend.y,'plug','SpendTrack','preferred SOR');
 T.proc=tile(P.proc.x,P.proc.y,'plug','Processor APIs','REST · SOAP');
-T.single=tile(P.single.x,P.single.y,'singleton','Cluster Singleton','single-writer · dedup');
+T.single=tile(P.single.x,P.single.y,'singleton','Gateway · Write Path','cluster singleton · dedup');
+arch.appendChild(mk('path',{d:`M${P.gw.x} ${P.gw.y+26} L ${P.gw.x} ${P.single.y-70} L ${P.single.x} ${P.single.y-70} L ${P.single.x} ${P.single.y-26}`,fill:'none',stroke:'var(--rule-2)','stroke-width':1,'stroke-dasharray':'2 4',opacity:.6}));
+const sameComp=mk('text',{x:(P.gw.x+P.single.x)/2,y:P.single.y-76,'text-anchor':'middle',class:'mono-label'});sameComp.textContent='same component';sameComp.style.fontSize='8px';sameComp.style.opacity=.6;arch.appendChild(sameComp);
 T.es=tile(P.es.x,P.es.y,'elastic','Elasticsearch','15-min warm cache');
 const clk=mk('g',{});
 const clkC={x:P.es.x+30,y:P.es.y-34};
@@ -410,7 +412,7 @@ function S_login(){return [
   {seg:SEG.consume,from:null,to:T.gw,cap:'<b style="color:var(--accent)">Consume</b> — Processor Gateway picks it up.'},
   {seg:SEG.fetch,from:T.gw,to:T.spend,cap:'<b style="color:var(--accent)">Fetch</b> — Gateway goes to <b>SpendTrack</b>, the preferred system of record.'},
   {seg:SEG.sor,from:T.spend,to:T.proc,cap:'<b style="color:var(--accent)">Processor call</b> — SpendTrack pulls accounts + transactions via the processor APIs — Optis over REST, TS1/TS2 over SOAP.'},
-  {seg:SEG.dedup,from:T.proc,to:T.single,cap:'<b style="color:var(--accent)">Dedup</b> — every write funnels through the Akka cluster singleton: single-writer, exactly-once, no double-index.'},
+  {seg:SEG.dedup,from:T.proc,to:T.single,cap:'<b style="color:var(--accent)">Dedup</b> — every write funnels through the Processor Gateway\'s cluster singleton: single-writer, exactly-once, no double-index.'},
   {seg:SEG.index,from:T.single,to:T.es,cap:'<b style="color:var(--accent)">Warm</b> — deduped data indexed into Elasticsearch. TTL clock starts (15m).'}
 ];}
 function S_warm(){return [
@@ -421,7 +423,7 @@ function S_stale(){return [
   {seg:SEG.read,from:T.es,to:T.gw,cap:'<b style="color:'+RED+'">Read &gt;15m</b> — cached account is stale; TTL expired.',color:RED,dashed:true},
   {seg:SEG.fetch,from:T.gw,to:T.spend,cap:'<b style="color:var(--accent)">Cache miss</b> — Gateway goes back to SpendTrack for a fresh copy.'},
   {seg:SEG.sor,from:T.spend,to:T.proc,cap:'<b style="color:var(--accent)">Processor call</b> — SpendTrack refetches from the processor APIs.'},
-  {seg:SEG.dedup,from:T.proc,to:T.single,cap:'<b style="color:var(--accent)">Dedup</b> — refreshed data through the single-writer.'},
+  {seg:SEG.dedup,from:T.proc,to:T.single,cap:'<b style="color:var(--accent)">Dedup</b> — refreshed data through the Gateway\'s single-writer.'},
   {seg:SEG.index,from:T.single,to:T.es,cap:'<b style="color:var(--accent)">Re-warm</b> — Elasticsearch updated, TTL clock resets to 15m.'},
   {seg:SEG.serve,from:T.gw,to:T.user,cap:'<b style="color:var(--accent)">Serve</b> — fresh account returned. Next 15m of reads are free again.',color:GRN}
 ];}
@@ -429,7 +431,7 @@ function S_write(){return [
   {seg:SEG.write,from:T.user,to:T.gw,cap:'<b style="color:'+RED+'">Lock card</b> — user issues an update.',color:RED},
   {seg:SEG.write,from:T.gw,to:T.spend,cap:'<b style="color:'+RED+'">Write-through</b> — updates route through the Gateway to <b>SpendTrack</b> first. Direct processor updates aren\'t blocked, but SpendTrack is the preferred SOR.',color:RED},
   {seg:SEG.sor,from:T.spend,to:T.proc,cap:'<b style="color:var(--accent)">Push to processor</b> — SpendTrack propagates the change to the processor API (REST / SOAP).'},
-  {seg:SEG.dedup,from:T.proc,to:T.single,cap:'<b style="color:var(--accent)">Dedup</b> — the change flows through the single-writer.'},
+  {seg:SEG.dedup,from:T.proc,to:T.single,cap:'<b style="color:var(--accent)">Dedup</b> — the change flows back through the Gateway\'s single-writer.'},
   {seg:SEG.index,from:T.single,to:T.es,cap:'<b style="color:var(--accent)">Refresh now</b> — that account is re-indexed in Elasticsearch immediately — regardless of the timer. Data is never stale.'}
 ];}
 let seqTimer=null;
