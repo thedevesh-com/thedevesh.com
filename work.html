@@ -291,7 +291,7 @@ footer h2{font-style:italic;margin-bottom:16px}
       </span>
     </div>
     <div class="stage">
-      <svg viewBox="0 0 1000 470" width="100%" role="img" aria-label="Account refresh flow with TTL check, singleton actor, and stale-serve fallback on processor error">
+      <svg viewBox="0 0 1000 485" width="100%" role="img" aria-label="Account refresh flow with TTL check, singleton actor, and stale-serve fallback on processor error">
         <g id="arch"></g>
       </svg>
       <p id="archCaption" class="sub" style="margin-top:8px;min-height:3.4em">&#9655; Fresh — account was refreshed within the last 15 minutes; served straight from Elasticsearch.</p>
@@ -506,13 +506,13 @@ const ICON={
   user(cx,cy){const g=mk('g',{});g.appendChild(mk('circle',{cx,cy:cy-5,r:5,fill:'none',stroke:'var(--paper)','stroke-width':1.4}));g.appendChild(mk('path',{d:`M${cx-9} ${cy+9} a9 9 0 0 1 18 0`,fill:'none',stroke:'var(--paper)','stroke-width':1.4}));return g;},
   singleton(cx,cy){const g=mk('g',{});g.appendChild(mk('rect',{x:cx-9,y:cy-2,width:18,height:13,rx:2,fill:'none',stroke:'var(--paper)','stroke-width':1.4}));g.appendChild(mk('path',{d:`M${cx-5} ${cy-2} v-4 a5 5 0 0 1 10 0 v4`,fill:'none',stroke:'var(--paper)','stroke-width':1.4}));g.appendChild(mk('circle',{cx,cy:cy+4,r:1.6,fill:'var(--accent)'}));return g;}
 };
-const P={user:{x:55,y:110},acct:{x:225,y:110},pgw:{x:400,y:110},single:{x:400,y:270},proc:{x:620,y:110},pulsar:{x:620,y:270},es:{x:840,y:190}};
+const P={user:{x:55,y:110},acct:{x:225,y:110},pgw:{x:400,y:110},single:{x:400,y:270},proc:{x:620,y:110},pulsar:{x:840,y:370},es:{x:840,y:190}};
 const tenants=[{t:"TSYS · TS1",p:"SOAP"},{t:"TSYS · TS2",p:"SOAP"},{t:"Fiserv · Optis",p:"REST"},{t:"Stifel · Optis",p:"REST"}];
 function wire(x1,y1,x2,y2,id,dashed){const attrs={d:`M${x1} ${y1} C ${(x1+x2)/2} ${y1}, ${(x1+x2)/2} ${y2}, ${x2} ${y2}`,class:'seg stroke-rule','stroke-width':1.3,fill:'none',id:id};if(dashed)attrs['stroke-dasharray']='4 4';const p=mk('path',attrs);arch.appendChild(p);return {d:attrs.d,el:p};}
 
-arch.appendChild(mk('line',{x1:P.pulsar.x,y1:230,x2:P.pulsar.x,y2:390,stroke:'var(--accent)','stroke-width':3}));
-arch.appendChild(mk('line',{x1:P.pulsar.x+5,y1:230,x2:P.pulsar.x+5,y2:390,stroke:'var(--accent)','stroke-width':1,opacity:.35}));
-const plbl=mk('text',{x:P.pulsar.x,y:405,'text-anchor':'middle',class:'mono-label accent'});plbl.textContent='APACHE PULSAR — BACKBONE';arch.appendChild(plbl);
+arch.appendChild(mk('line',{x1:P.pulsar.x,y1:300,x2:P.pulsar.x,y2:445,stroke:'var(--accent)','stroke-width':3}));
+arch.appendChild(mk('line',{x1:P.pulsar.x+5,y1:300,x2:P.pulsar.x+5,y2:445,stroke:'var(--accent)','stroke-width':1,opacity:.35}));
+const plbl=mk('text',{x:P.pulsar.x,y:460,'text-anchor':'middle',class:'mono-label accent'});plbl.textContent='APACHE PULSAR — BACKBONE';arch.appendChild(plbl);
 
 const SEG={};
 SEG.req     = wire(P.user.x+30, P.user.y, P.acct.x-34, P.acct.y,'s-req');

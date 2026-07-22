@@ -222,14 +222,14 @@ footer h2{font-style:italic;margin-bottom:16px}
       <div class="yr">2020 — 2021</div>
       <h3>SpendLabs</h3>
       <div class="role">Technical Director · Pune</div>
-      <p class="story">A short, intense stop with an outsized architectural mark. The mandate was blunt: take a monolith apart into event-driven microservices without losing a single live customer along the way. That constraint — no downtime, no data loss, no "we'll fix it in the next release" — forced real discipline around ordering and correctness rather than just splitting services along convenient seams. It was also the leanest team of the five — small enough that when something broke in production, there was no hand-off; you owned it end to end.</p>
+      <p class="story">A short, intense stop with an outsized architectural mark — and one that started with a gap: no prior Scala or Akka experience. Taught myself the stack first, then wrote the ramp-up plan the rest of the team used to learn it. The mandate was blunt: take a monolith apart into event-driven microservices without losing a single live customer along the way — joined in March 2020, live in production by January 2021. That constraint — no downtime, no data loss, no "we'll fix it in the next release" — forced real discipline around ordering and correctness rather than just splitting services along convenient seams. It was also the leanest team of the five: full ownership from dev to production, backed by integration tests running on Testcontainers and a build breaker that wouldn't let coverage drop below 80%.</p>
       <ul>
-        <li>Led the monolith-to-microservices migration with live customers on the platform throughout the transition.</li>
-        <li>Implemented an Akka cluster singleton inside the Processor Gateway to guarantee exactly-once write ordering under pod restarts and churn.</li>
+        <li>Joined in March 2020 with no prior Scala or Akka experience — taught myself the stack, then wrote the ramp-up plan the rest of the team used to learn it. Led the migration from a monolith to event-driven microservices while keeping live customers on the platform throughout, live in production by January 2021.</li>
+        <li>One of the leanest teams of the five roles: full ownership from dev to production, including owning incidents end-to-end — triage, resolution, post-incident fixes; backed by integration tests running on Testcontainers, with a build breaker enforcing 80% coverage as a quality gate.</li>
+        <li>Implemented an Akka cluster singleton in the Processor Gateway to dedupe transactions fetched from the processor APIs before publishing to Pulsar and indexing to Elasticsearch — exactly-once processing under pod restarts and churn. Carried the same pattern forward into Fiserv.</li>
         <li>Built a plugin-based issuer layer using CQRS and DDD to model corporate account hierarchies — a new processor became a plugin, not a project.</li>
-        <li>Owned production incidents end-to-end — triage, resolution, and post-incident fixes — in a lean team where the buck stopped locally.</li>
       </ul>
-      <div class="chips"><span class="chip">Scala</span><span class="chip">Akka</span><span class="chip">Event-Driven</span><span class="chip">CQRS / DDD</span></div>
+      <div class="chips"><span class="chip">Scala</span><span class="chip">Akka</span><span class="chip">Event-Driven</span><span class="chip">CQRS / DDD</span><span class="chip">Testcontainers</span></div>
     </div>
 
     <div class="tl-era">
@@ -237,13 +237,15 @@ footer h2{font-style:italic;margin-bottom:16px}
       <div class="yr">2021 — 2025</div>
       <h3>Fiserv</h3>
       <div class="role">Director, Software Development · Pune</div>
-      <p class="story">Scale changed shape here — not just more transactions, but more kinds of team. Running a ~15-person organization across backend, SRE, web, mobile, and QA meant the job was as much about org design as system design: who owns what, and how a corporate card platform serving hundreds of banks across the EU and US stays fast and correct as the tenant count climbs.</p>
+      <p class="story">Scale changed shape here — not just more transactions, but more kinds of team. Running a ~15-person organization across backend, SRE, web, mobile, and QA meant the job was as much about org design as system design: who owns what, and how a corporate card platform serving hundreds of banks across the EU and US stays fast and correct as the tenant count climbs. Part of that was culture, not just code — performance testing had been reactive, run only when a client asked for it and then scrambled to hit the expected TPS. Replacing that with a weekly cadence — deploy the latest build of every service to a production-scaled QA cluster and run the load tests automatically, report shared with clients every time — took a few rough Fridays to bed in, but it stuck.</p>
       <ul>
+        <li>Led a ~15-person organization spanning backend, SRE, web, mobile, and QA for a corporate card platform serving hundreds of banks across the EU and US.</li>
+        <li>Drove a shift to lean performance-testing culture: replaced ad hoc, client-triggered performance runs with a weekly cadence — pull the latest build of every service, deploy to a QA cluster scaled to match production (replicas and resources included), and run the load tests. The first few weeks needed hands-on firefighting most Fridays; a few weeks in, it ran on its own, with the latest report shared with clients every time.</li>
         <li>Owned a platform handling millions of transactions a day for hundreds of bank customers across the EU and US.</li>
         <li>Tuned Elasticsearch indexing and refresh semantics to hold read performance under sustained load.</li>
         <li>Automated multi-tenant file ingest, provisioning accounts under the correct tenant automatically — onboarding became configuration, not a project.</li>
       </ul>
-      <div class="chips"><span class="chip">Elasticsearch</span><span class="chip">Multi-tenant</span><span class="chip">Org Design</span><span class="chip">SRE</span></div>
+      <div class="chips"><span class="chip">Elasticsearch</span><span class="chip">Multi-tenant</span><span class="chip">Org Design</span><span class="chip">SRE</span><span class="chip">Performance Testing</span></div>
     </div>
 
     <div class="tl-era">
@@ -255,7 +257,7 @@ footer h2{font-style:italic;margin-bottom:16px}
       <ul>
         <li>Lead a 10-person engineering team owning 30+ microservices across the payments platform.</li>
         <li>Reduced settlement processing time by 90% — 8 hours to 45 minutes — by re-architecting the settlement engine for parallel processing.</li>
-        <li>Ended a recurring source of delayed merchant payouts: the settlement engine's acquirer file — a strict 80-byte fixed-record format — used to get rejected outright by the acquirer when it contained duplicate transactions. Built a lightweight duplicate check before each record is written, using a dynamically configurable set of key fields to define uniqueness — no dependency on the client passing an idempotency key. Started in-memory, now runs underneath multi-million-transaction settlement services with zero acquirer rejections since.</li>
+        <li>Ended a recurring source of delayed merchant payouts: the settlement engine's acquirer file — a strict 80-byte fixed-record format — used to get rejected outright by the acquirer when it contained duplicate transactions. Built a lightweight duplicate check before each record is written, with the uniqueness key configurable per settlement service — each service defines its own combination of fields, no dependency on the client passing an idempotency key. Started in-memory, now runs underneath multi-million-transaction settlement services with zero acquirer rejections since.</li>
         <li>Designed and deployed an enterprise-grade idempotency key framework guaranteeing exactly-once transaction processing across EMEA and US.</li>
         <li>Introduced Built-In Quality practices, shifting from unit-test-heavy coverage to container-backed integration tests using Testcontainers across 30+ services.</li>
         <li>Regularly present architecture decisions and technical strategy to leadership, driving internal RFCs for major platform changes.</li>
